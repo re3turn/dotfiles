@@ -80,6 +80,9 @@ end
 # uv
 set -x UV_EXCLUDE_NEWER "7 days"
 
+# Opt out of telemetry in tools that honor https://consoledonottrack.com
+set -x DO_NOT_TRACK 1
+
 # pnpm global package bin dir (XDG-style, portable across macOS/Linux)
 set -q XDG_DATA_HOME; or set -x XDG_DATA_HOME $HOME/.local/share
 set -x PNPM_HOME $XDG_DATA_HOME/pnpm

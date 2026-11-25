@@ -83,6 +83,9 @@ fi
 # uv
 export UV_EXCLUDE_NEWER="7 days"
 
+# Opt out of telemetry in tools that honor https://consoledonottrack.com
+export DO_NOT_TRACK=1
+
 # mise: not in common_defer, since zsh defers that until after the first prompt.
 # Must stay last so mise is the final thing that touches PATH.
 if command -v mise > /dev/null 2>&1; then
