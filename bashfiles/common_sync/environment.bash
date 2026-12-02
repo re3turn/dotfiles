@@ -83,6 +83,9 @@ fi
 # uv
 export UV_EXCLUDE_NEWER="7 days"
 
+# homebrew: verify bottle build provenance (GitHub Artifact Attestations)
+export HOMEBREW_VERIFY_ATTESTATIONS=1
+
 # Opt out of telemetry in tools that honor https://consoledonottrack.com
 export DO_NOT_TRACK=1
 

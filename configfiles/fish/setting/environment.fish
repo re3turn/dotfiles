@@ -80,6 +80,9 @@ end
 # uv
 set -x UV_EXCLUDE_NEWER "7 days"
 
+# homebrew: verify bottle build provenance (GitHub Artifact Attestations)
+set -x HOMEBREW_VERIFY_ATTESTATIONS 1
+
 # Opt out of telemetry in tools that honor https://consoledonottrack.com
 set -x DO_NOT_TRACK 1
 
