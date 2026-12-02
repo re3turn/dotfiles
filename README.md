@@ -78,6 +78,7 @@ the version of tools/packages already installed - see below.
 mise upgrade
 git add configfiles/mise/
 git commit -m "chore: Update mise.lock"
+mise prune --yes
 ```
 
 Stage the whole `configfiles/mise/` directory, not just `mise.lock`: pypi
@@ -85,6 +86,12 @@ tools (azure-cli) keep their uv dependency lock in
 `configfiles/mise/.mise/locks/<tool>/<version>~<hash>/`, which `mise.lock`
 references by path and digest. An upgrade adds the new version's directory
 and deletes the old one.
+
+`mise upgrade` leaves some old installs behind: the Python versions that
+azure-cli's `python = "3.14"` option used to resolve to, and azure-cli's
+old virtualenvs. `mise prune` removes every installed version that no
+config or lockfile requires, so only the Python versions in use (one per
+minor release) stay. Preview it with `mise prune --dry-run`.
 
 **Upgrade OS packages** (outside `mise.lock`'s scope - Homebrew/apt track
 whatever's current, there's no pinning):
