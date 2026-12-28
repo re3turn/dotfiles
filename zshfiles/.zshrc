@@ -14,8 +14,12 @@ typeset -U path PATH
     local cache=${XDG_CACHE_HOME:-$HOME/.cache}/sheldon/zsh.zsh
     local lock=${XDG_DATA_HOME:-$HOME/.local/share}/sheldon/plugins.lock
     local dep
+    # The files the cache sources, so that a deleted plugin is installed again.
+    local -a sourced
+    [[ -r $cache ]] && sourced=(${(M)${(f)"$(<$cache)"}:#*source \"*\"})
+    sourced=(${${sourced#*source \"}%\"})
     for dep in $dotfiles/zshfiles/sheldon/plugins.toml $lock \
-        $dotfiles/bashfiles/common_{sync,defer} $dotfiles/zshfiles/{sync,defer}; do
+        $dotfiles/bashfiles/common_{sync,defer} $dotfiles/zshfiles/{sync,defer} $sourced; do
         [[ -e $dep && $cache -nt $dep ]] && continue
         # sheldon is installed by mise, which is not active yet in a cold shell.
         local sheldon=${commands[sheldon]:-$HOME/.local/share/mise/shims/sheldon}
