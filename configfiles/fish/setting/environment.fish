@@ -1,8 +1,13 @@
 set -x LANG en_US.UTF-8
 
-set -l uname (uname -sm | string split ' ')
+# Keep the OS, architecture and user ID in a universal variable, so that only the
+# first shell on a machine runs uname and id. The first element identifies the
+# machine and user, in case fish_variables is copied to another one.
+if test "$__host_info[1]" != "$hostname:$USER"
+    set -U __host_info "$hostname:$USER" (uname -s) (uname -m) (id -u)
+end
 set -l ostype Other_OS
-switch $uname[1]
+switch $__host_info[2]
 case Darwin
     set ostype darwin
 case Linux
@@ -14,7 +19,7 @@ test "$OSTYPE" = $ostype; or set -U OSTYPE $ostype
 switch $OSTYPE
 case 'darwin*'
     # if Mac OS
-    if test "$uname[2]" = "arm64"
+    if test "$__host_info[3]" = "arm64"
         set -g HOMEBREW_PREFIX /opt/homebrew
         set -g HOMEBREW_CELLAR /opt/homebrew/Cellar
         set -g HOMEBREW_REPOSITORY /opt/homebrew
@@ -68,7 +73,7 @@ end
 
 # java: a temp dir agent sandboxes can write to (they allow /tmp/claude-*).
 # Same as bashfiles/common_sync/environment.bash; used only when both levels are our own real directories.
-set -l java_tmpdir /tmp/claude-(id -u)/java
+set -l java_tmpdir /tmp/claude-$__host_info[4]/java
 test -d $java_tmpdir; or sh -c 'umask 077; mkdir -p "$1"' sh $java_tmpdir 2>/dev/null
 set -l java_tmpdir_parent (path dirname $java_tmpdir)
 if not test -L $java_tmpdir_parent; and test -O $java_tmpdir_parent; and not test -L $java_tmpdir; and test -O $java_tmpdir
