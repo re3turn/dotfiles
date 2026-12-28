@@ -63,7 +63,11 @@ autoload -Uz compinit
     local config=${XDG_CONFIG_HOME:-$HOME/.config}
     local bin init
     [[ -r $cache ]] && read -r bin < $cache
-    if [[ ! -x ${bin#\# } || $config/mise/mise.lock -nt $cache || $config/starship.toml -nt $cache ]]; then
+    bin=${bin#\# }
+    # Keep using a working cache if the regeneration below fails.
+    [[ -x $bin ]] && REPLY=$cache
+    # A cached shim means `mise which` failed last time, so try again.
+    if [[ ! -x $bin || $bin == */mise/shims/* || $config/mise/mise.lock -nt $cache || $config/starship.toml -nt $cache ]]; then
         bin=$(mise which starship 2> /dev/null) || bin=${commands[starship]}
         [[ -x $bin ]] || return
         # starship writes the path it finds on PATH, not the one it was run as.
@@ -71,9 +75,10 @@ autoload -Uz compinit
         mkdir -p ${cache:h}
         {
             print -r -- "# $bin"
-            # Store PROMPT2's value instead of the command that computes it.
+            # Store PROMPT2's value instead of the command that computes it. Under
+            # TERM=dumb that value would be an error message, so override it.
             print -rl -- ${${(f)init}:#PROMPT2=*}
-            print -r -- "PROMPT2=${(qq)$(STARSHIP_SHELL=zsh $bin prompt --continuation)}"
+            print -r -- "PROMPT2=${(qq)$(TERM=xterm-256color STARSHIP_SHELL=zsh $bin prompt --continuation)}"
         } >| $cache.$$ && mv -f $cache.$$ $cache
     fi
     REPLY=$cache
