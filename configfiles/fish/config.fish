@@ -11,7 +11,7 @@ end
 
 eval (dircolors -c ~/.dircolors/dircolors.256dark)
 
-starship init fish | source
+starship init fish --print-full-init | source
 
 # Drop duplicate PATH entries, keeping the first occurrence so precedence is
 # preserved - the same thing `typeset -U path` does in .zshrc. fish has no

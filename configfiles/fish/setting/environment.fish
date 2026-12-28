@@ -1,19 +1,20 @@
 set -x LANG en_US.UTF-8
 
-switch (uname)
+set -l uname (uname -sm | string split ' ')
+set -l ostype Other_OS
+switch $uname[1]
 case Darwin
-    set -U OSTYPE darwin
+    set ostype darwin
 case Linux
-    set -U OSTYPE linux
-case '*'
-    set -U OSTYPE Other_OS
+    set ostype linux
 end
+# Write universal variables only on change: each write rewrites fish_variables.
+test "$OSTYPE" = $ostype; or set -U OSTYPE $ostype
 
 switch $OSTYPE
 case 'darwin*'
     # if Mac OS
-    set -l MACHINE (uname -m)
-    if test "$MACHINE" = "arm64"
+    if test "$uname[2]" = "arm64"
         set -g HOMEBREW_PREFIX /opt/homebrew
         set -g HOMEBREW_CELLAR /opt/homebrew/Cellar
         set -g HOMEBREW_REPOSITORY /opt/homebrew
@@ -68,7 +69,7 @@ end
 # java: a temp dir agent sandboxes can write to (they allow /tmp/claude-*).
 # Same as bashfiles/common_sync/environment.bash; used only when both levels are our own real directories.
 set -l java_tmpdir /tmp/claude-(id -u)/java
-sh -c 'umask 077; mkdir -p "$1"' sh $java_tmpdir 2>/dev/null
+test -d $java_tmpdir; or sh -c 'umask 077; mkdir -p "$1"' sh $java_tmpdir 2>/dev/null
 set -l java_tmpdir_parent (path dirname $java_tmpdir)
 if not test -L $java_tmpdir_parent; and test -O $java_tmpdir_parent; and not test -L $java_tmpdir; and test -O $java_tmpdir
     chmod 700 $java_tmpdir_parent $java_tmpdir
