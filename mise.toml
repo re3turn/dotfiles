@@ -35,7 +35,6 @@ pre-dotfiles = "mkdir -p ~/.config/mise && mise trust ~/.config/mise"
 "~/.config/fish/functions/multicd.fish" = "~/.dotfiles/fishfiles/functions/multicd.fish"
 "~/.config/fish/functions/last_history_item.fish" = "~/.dotfiles/fishfiles/functions/last_history_item.fish"
 "~/.config/fish/functions/fish_should_add_to_history.fish" = "~/.dotfiles/fishfiles/functions/fish_should_add_to_history.fish"
-"~/.config/fish/functions/gifit.fish" = "~/.dotfiles/fishfiles/functions/gifit.fish"
 "~/.config/fish/completions/aws.fish" = "~/.dotfiles/fishfiles/completions/aws.fish"
 "~/.local/bin/brew-safe-upgrade" = "~/.dotfiles/binfiles/brew-safe-upgrade"
 
