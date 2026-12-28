@@ -3,8 +3,9 @@ export PATH=${HOME}/.nix-profile/bin:${HOME}/.cargo/bin:${HOME}/.fzf/bin:${HOME}
 case ${OSTYPE} in
     darwin*)
         # if Mac OS
-        MACHINE=$(uname -m)
-        if [ "${MACHINE}" = "arm64" ]; then
+        # bash sets HOSTTYPE, zsh sets CPUTYPE
+        MACHINE="${HOSTTYPE:-${CPUTYPE:-}}"
+        if [ "${MACHINE}" = "arm64" ] || [ "${MACHINE}" = "aarch64" ]; then
             export HOMEBREW_PREFIX="/opt/homebrew"
             export HOMEBREW_CELLAR="/opt/homebrew/Cellar";
             export HOMEBREW_REPOSITORY="/opt/homebrew";
@@ -38,9 +39,8 @@ case ${OSTYPE} in
         ;;
 esac
 
-# editor
-type -p nvim > /dev/null 2>&1
-if [ $? -eq 0 ]; then
+# editor: mise provides nvim but is activated below, so look for its shim too
+if command -v nvim > /dev/null 2>&1 || [ -x "${HOME}/.local/share/mise/shims/nvim" ]; then
     export EDITOR=nvim
 else
     export EDITOR=vim
@@ -58,20 +58,23 @@ export LESS="-j10 -R --no-init --quit-if-one-screen"
 export IGNOREEOF=10
 
 SHELL_LOCAL_DIR="${HOME}/.shell.local"
-mkdir -p ${SHELL_LOCAL_DIR}
-ls ${SHELL_LOCAL_DIR}/*.sh >/dev/null 2>&1
-if [ $? -eq 0 ]; then
-    for localShellFile in ${SHELL_LOCAL_DIR}/*.sh; do
-        source "${localShellFile}"
+[ -d "${SHELL_LOCAL_DIR}" ] || mkdir -p "${SHELL_LOCAL_DIR}"
+__source_shell_local() {
+    # zsh aborts on a glob without matches unless null_glob is set
+    [ -n "${ZSH_VERSION:-}" ] && setopt local_options null_glob
+    for localShellFile in "${SHELL_LOCAL_DIR}"/*.sh; do
+        [ -f "${localShellFile}" ] && source "${localShellFile}"
     done
-fi
+}
+__source_shell_local
+unset -f __source_shell_local
 
 # java: a temp dir agent sandboxes can write to (they allow /tmp/claude-*).
 # After ~/.shell.local, which may set JAVA_TOOL_OPTIONS outright (fish shares
 # those files, so they cannot append conditionally). /tmp is shared, so use it
 # only when both levels are our own real directories.
-JAVA_TMPDIR="/tmp/claude-$(id -u)/java"
-(umask 077; mkdir -p "$JAVA_TMPDIR") 2>/dev/null
+JAVA_TMPDIR="/tmp/claude-${EUID}/java"
+[ -d "$JAVA_TMPDIR" ] || (umask 077; mkdir -p "$JAVA_TMPDIR") 2>/dev/null
 if [ ! -L "${JAVA_TMPDIR%/*}" ] && [ -O "${JAVA_TMPDIR%/*}" ] && [ ! -L "$JAVA_TMPDIR" ] && [ -O "$JAVA_TMPDIR" ]; then
     chmod 700 "${JAVA_TMPDIR%/*}" "$JAVA_TMPDIR"
     case " ${JAVA_TOOL_OPTIONS:-} " in
