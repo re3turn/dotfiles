@@ -89,6 +89,11 @@ export HOMEBREW_VERIFY_ATTESTATIONS=1
 # Opt out of telemetry in tools that honor https://consoledonottrack.com
 export DO_NOT_TRACK=1
 
+# Claude Code: run its Bash tool in bash even when the login shell is zsh
+if command -v bash > /dev/null 2>&1; then
+    export CLAUDE_CODE_SHELL="$(command -v bash)"
+fi
+
 # mise: not in common_defer, since zsh defers that until after the first prompt.
 # Must stay last so mise is the final thing that touches PATH.
 if command -v mise > /dev/null 2>&1; then

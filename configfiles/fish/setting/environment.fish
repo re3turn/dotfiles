@@ -86,6 +86,11 @@ set -x HOMEBREW_VERIFY_ATTESTATIONS 1
 # Opt out of telemetry in tools that honor https://consoledonottrack.com
 set -x DO_NOT_TRACK 1
 
+# Claude Code: run its Bash tool in bash even when the login shell is zsh
+if command -s bash > /dev/null
+    set -gx CLAUDE_CODE_SHELL (command -s bash)
+end
+
 # pnpm global package bin dir (XDG-style, portable across macOS/Linux)
 set -q XDG_DATA_HOME; or set -x XDG_DATA_HOME $HOME/.local/share
 set -x PNPM_HOME $XDG_DATA_HOME/pnpm
