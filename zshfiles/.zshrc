@@ -51,10 +51,3 @@ autoload -Uz compinit
 }
 
 eval "$(starship init zsh)"
-
-# pnpm global package bin dir (XDG-style, portable across macOS/Linux)
-export PNPM_HOME="${XDG_DATA_HOME:-$HOME/.local/share}/pnpm"
-case ":$PATH:" in
-  *":$PNPM_HOME/bin:"*) ;;
-  *) export PATH="$PNPM_HOME/bin:$PATH" ;;
-esac

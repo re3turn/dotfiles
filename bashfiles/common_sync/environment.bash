@@ -97,6 +97,14 @@ if command -v bash > /dev/null 2>&1; then
     export CLAUDE_CODE_SHELL="$(command -v bash)"
 fi
 
+# pnpm global package bin dir (XDG-style, portable across macOS/Linux).
+# Last on PATH: it also holds a pnpm, and the one mise pins must win.
+export PNPM_HOME="${XDG_DATA_HOME:-$HOME/.local/share}/pnpm"
+case ":$PATH:" in
+    *":$PNPM_HOME/bin:"*) ;;
+    *) export PATH="$PATH:$PNPM_HOME/bin" ;;
+esac
+
 # mise: not in common_defer, since zsh defers that until after the first prompt.
 # Must stay last so mise is the final thing that touches PATH.
 if command -v mise > /dev/null 2>&1; then
