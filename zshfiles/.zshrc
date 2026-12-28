@@ -30,6 +30,7 @@ typeset -U path PATH
     REPLY=$cache
 }
 [[ -r $REPLY ]] && source $REPLY
+unset REPLY
 
 ########################################
 # zcompile
@@ -46,8 +47,33 @@ autoload -Uz compinit
     if (( $#fresh )); then
         compinit -C
     else
-        compinit && touch ~/.zcompdump
+        compinit && touch ~/.zcompdump && zcompile ~/.zcompdump
     fi
 }
 
-eval "$(starship init zsh)"
+# Cache `starship init zsh` with the path of the real binary: mise is activated
+# after the first prompt, so `starship` is still its slower shim here. The lock
+# file changes when mise upgrades starship.
+() {
+    local cache=${XDG_CACHE_HOME:-$HOME/.cache}/starship/init.zsh
+    local config=${XDG_CONFIG_HOME:-$HOME/.config}
+    local bin init
+    [[ -r $cache ]] && read -r bin < $cache
+    if [[ ! -x ${bin#\# } || $config/mise/mise.lock -nt $cache || $config/starship.toml -nt $cache ]]; then
+        bin=$(mise which starship 2> /dev/null) || bin=${commands[starship]}
+        [[ -x $bin ]] || return
+        # starship writes the path it finds on PATH, not the one it was run as.
+        init=$(PATH=${bin:h}:$PATH $bin init zsh --print-full-init) || return
+        mkdir -p ${cache:h}
+        {
+            print -r -- "# $bin"
+            # Store PROMPT2's value instead of the command that computes it.
+            print -rl -- ${${(f)init}:#PROMPT2=*}
+            print -r -- "PROMPT2=${(qq)$(STARSHIP_SHELL=zsh $bin prompt --continuation)}"
+        } >| $cache.$$ && mv -f $cache.$$ $cache
+    fi
+    REPLY=$cache
+}
+[[ -r $REPLY ]] && source $REPLY
+# starship.toml has no right_format; skip the process it would spawn per prompt.
+unset RPROMPT

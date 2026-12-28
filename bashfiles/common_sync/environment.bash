@@ -76,7 +76,8 @@ unset -f __source_shell_local
 JAVA_TMPDIR="/tmp/claude-${EUID}/java"
 [ -d "$JAVA_TMPDIR" ] || (umask 077; mkdir -p "$JAVA_TMPDIR") 2>/dev/null
 if [ ! -L "${JAVA_TMPDIR%/*}" ] && [ -O "${JAVA_TMPDIR%/*}" ] && [ ! -L "$JAVA_TMPDIR" ] && [ -O "$JAVA_TMPDIR" ]; then
-    chmod 700 "${JAVA_TMPDIR%/*}" "$JAVA_TMPDIR"
+    # In a background subshell: nothing below depends on it, so do not wait.
+    (chmod 700 "${JAVA_TMPDIR%/*}" "$JAVA_TMPDIR" &)
     case " ${JAVA_TOOL_OPTIONS:-} " in
         *" -Djava.io.tmpdir="*) ;;
         *) export JAVA_TOOL_OPTIONS="-Djava.io.tmpdir=${JAVA_TMPDIR}${JAVA_TOOL_OPTIONS:+ $JAVA_TOOL_OPTIONS}" ;;
@@ -105,10 +106,19 @@ case ":$PATH:" in
     *) export PATH="$PATH:$PNPM_HOME/bin" ;;
 esac
 
-# mise: not in common_defer, since zsh defers that until after the first prompt.
+# mise: not in common_defer, which zsh runs only in shells that draw a prompt;
+# the others need the tools as well.
 # Must stay last so mise is the final thing that touches PATH.
 if command -v mise > /dev/null 2>&1; then
-    if [ -n "${ZSH_VERSION:-}" ]; then
+    if [ -n "${ZSH_VERSION:-}" ] && [ -t 0 ] && [ -z "${ZSH_EXECUTION_STRING:-}" ] && command -v zsh-defer > /dev/null 2>&1; then
+        # Activation is the slowest step, so run it once the prompt is up; the
+        # shims cover commands typed before that. Only for shells that draw a
+        # prompt: `zsh -i -c` never reaches the deferred part.
+        # Queued twice to land behind everything else that is deferred: zsh-defer
+        # handles pending input between tasks, so typing does not wait for mise.
+        PATH="${HOME}/.local/share/mise/shims:${PATH}"
+        zsh-defer -mp -c "zsh-defer -mp -c 'eval \"\$(mise activate zsh)\"'"
+    elif [ -n "${ZSH_VERSION:-}" ]; then
         eval "$(mise activate zsh)"
     else
         eval "$(mise activate bash)"

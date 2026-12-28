@@ -12,6 +12,9 @@ end
 eval (dircolors -c ~/.dircolors/dircolors.256dark)
 
 starship init fish --print-full-init | source
+# starship.toml has no right_format; skip the process it would spawn per prompt.
+function fish_right_prompt
+end
 
 # Drop duplicate PATH entries, keeping the first occurrence so precedence is
 # preserved - the same thing `typeset -U path` does in .zshrc. fish has no
