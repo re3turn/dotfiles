@@ -1,0 +1,24 @@
+# Template for ~/.ssh/config. Copy the parts you need and replace <...>.
+
+Host github.com
+  User git
+  IdentityFile ~/.ssh/<key>
+  IdentitiesOnly yes
+
+# Another GitHub account: git clone git@<account>.github.com:<owner>/<repo>.git
+Host <account>.github.com
+  HostName github.com
+  User git
+  IdentityFile ~/.ssh/<key>
+  IdentitiesOnly yes
+
+# EC2 and hybrid instances through AWS Systems Manager (Session Manager).
+# Needs the AWS CLI and session-manager-plugin.
+Host i-* mi-*
+  ProxyCommand sh -c "aws ssm start-session --target %h --document-name AWS-StartSSHSession --parameters 'portNumber=%p' --profile=<profile>"
+
+# Keep this last: ssh uses the first value it finds, so the hosts above can
+# override the common settings. Include applies only within the Host block it
+# is in, hence `Host *`.
+Host *
+  Include ~/.dotfiles/sshfiles/common.conf
